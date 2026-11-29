@@ -4,10 +4,6 @@ from pathlib import Path
 from collections import Counter
 
 
-
-
-
-
 import re
 
 
@@ -68,18 +64,65 @@ STOP_WORDS = {
 }
 
 
+
+def stem_word(word):
+    """
+    Apply basic suffix-based stemming.
+
+    This is a simplified educational stemmer,
+    not a full linguistic stemming algorithm.
+    """
+
+    # Convert plural forms
+    if len(word) > 4 and word.endswith("ies"):
+        return word[:-3] + "y"
+
+    # Remove -ing
+    if len(word) > 5 and word.endswith("ing"):
+        word = word[:-3]
+
+        # Handle doubled consonants: running -> run
+        if (
+            len(word) >= 2
+            and word[-1] == word[-2]
+        ):
+            word = word[:-1]
+
+        return word
+
+    # Remove -ed
+    if len(word) > 4 and word.endswith("ed"):
+        return word[:-2]
+
+    # Remove plural -es
+    if len(word) > 4 and word.endswith("es"):
+        return word[:-2]
+
+    # Remove plural -s, preserving words ending in ss, us, is
+    if (
+        len(word) > 3
+        and word.endswith("s")
+        and not word.endswith(("ss", "us", "is"))
+    ):
+        return word[:-1]
+
+    return word
+
+
+
 def preprocess_text(text):
     """
-    Convert text into lowercase tokens and remove stop words.
+    Normalize text, tokenize, remove stop words,
+    and apply basic stemming.
 
     Args:
         text (str): Input text.
 
     Returns:
-        list: List of processed words.
+        list: Processed tokens.
     """
 
-    # 1. Convert text to lowercase
+    # 1. Convert to lowercase
     text = text.lower()
 
     # 2. Extract alphanumeric words
@@ -91,8 +134,13 @@ def preprocess_text(text):
         if word not in STOP_WORDS
     ]
 
-    return filtered_tokens
+    # 4. Apply stemming
+    stemmed_tokens = [
+        stem_word(word)
+        for word in filtered_tokens
+    ]
 
+    return stemmed_tokens
 
 def analyze_tickets(cleaned_tickets):
     """
@@ -184,3 +232,19 @@ if __name__ == "__main__":
 
     # Step 2: Analyze cleaned tickets
     summary = analyze_tickets(cleaned_tickets)
+
+#test
+
+print("\n========== STEMMING TEST ==========")
+
+examples = [
+    "connecting",
+    "working",
+    "flickering",
+    "employees",
+    "days",
+    "running"
+]
+
+for word in examples:
+    print(f"{word} -> {stem_word(word)}")

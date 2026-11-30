@@ -4,7 +4,6 @@ from pathlib import Path
 from collections import Counter
 
 
-import re
 
 
 def clean_tickets(tickets):
